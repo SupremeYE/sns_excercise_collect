@@ -7,23 +7,31 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 export function useWakeLock() {
   const ref = useRef<WakeLockSentinel | null>(null);
+  // 사용자가 "켜둔 상태를 유지하려는" 의도. lock 자체와 별개로 기억한다.
+  const want = useRef(false);
   const [active, setActive] = useState(false);
   const [supported] = useState(
     () => typeof navigator !== "undefined" && "wakeLock" in navigator
   );
 
   const request = useCallback(async () => {
+    want.current = true;
     if (!supported) return;
     try {
       ref.current = await navigator.wakeLock.request("screen");
       setActive(true);
-      ref.current.addEventListener("release", () => setActive(false));
+      ref.current.addEventListener("release", () => {
+        // OS 가 lock 을 풀면 sentinel 을 비워 재획득이 가능하도록 한다.
+        ref.current = null;
+        setActive(false);
+      });
     } catch {
       setActive(false);
     }
   }, [supported]);
 
   const release = useCallback(async () => {
+    want.current = false;
     try {
       await ref.current?.release();
     } catch {
@@ -33,16 +41,21 @@ export function useWakeLock() {
     setActive(false);
   }, []);
 
-  // 탭이 다시 보이면 재획득 (백그라운드 갔다 오면 lock 이 풀림)
+  // 탭이 다시 보이면 재획득 (백그라운드 갔다 오면 OS 가 lock 을 풀어버림).
+  // active 가 아니라 "유지 의도(want)"를 기준으로 판단해야 재획득이 동작한다.
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible" && active && !ref.current) {
+      if (
+        document.visibilityState === "visible" &&
+        want.current &&
+        !ref.current
+      ) {
         request();
       }
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [active, request]);
+  }, [request]);
 
   useEffect(() => () => void release(), [release]);
 

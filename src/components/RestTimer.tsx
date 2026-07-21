@@ -7,6 +7,24 @@ export default function RestTimer({ onClose }: { onClose: () => void }) {
   const [remaining, setRemaining] = useState(60);
   const [running, setRunning] = useState(false);
   const timer = useRef<number | null>(null);
+  const audio = useRef<AudioContext | null>(null);
+
+  // iOS Safari 는 오디오 컨텍스트를 "사용자 제스처 안에서" 만들고 resume 해야
+  // 소리가 난다. 타이머 종료 시점(제스처 밖)에 새로 만들면 suspended 라 무음이 됨.
+  function ensureAudio() {
+    try {
+      if (!audio.current) {
+        const Ctx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        audio.current = new Ctx();
+      }
+      if (audio.current.state === "suspended") void audio.current.resume();
+    } catch {
+      /* 오디오 미지원 무시 */
+    }
+  }
 
   useEffect(() => {
     if (!running) return;
@@ -14,7 +32,7 @@ export default function RestTimer({ onClose }: { onClose: () => void }) {
       setRemaining((r) => {
         if (r <= 1) {
           setRunning(false);
-          beep();
+          beep(audio.current);
           return 0;
         }
         return r - 1;
@@ -25,9 +43,18 @@ export default function RestTimer({ onClose }: { onClose: () => void }) {
     };
   }, [running]);
 
+  // 언마운트 시 오디오 컨텍스트 정리
+  useEffect(() => () => void audio.current?.close().catch(() => {}), []);
+
   function set(sec: number) {
+    ensureAudio(); // 제스처 안에서 오디오 준비
     setRemaining(sec);
     setRunning(true);
+  }
+
+  function toggle() {
+    ensureAudio(); // 시작/재개도 제스처 안에서 오디오 준비
+    setRunning((r) => !r);
   }
 
   const mm = String(Math.floor(remaining / 60)).padStart(1, "0");
@@ -47,10 +74,7 @@ export default function RestTimer({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="timer__controls">
-          <button
-            className="btn btn--primary"
-            onClick={() => setRunning((r) => !r)}
-          >
+          <button className="btn btn--primary" onClick={toggle}>
             {running ? "일시정지" : "시작"}
           </button>
           <button className="btn btn--ghost" onClick={onClose}>
@@ -62,11 +86,9 @@ export default function RestTimer({ onClose }: { onClose: () => void }) {
   );
 }
 
-function beep() {
+function beep(ctx: AudioContext | null) {
   try {
-    const ctx = new (window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext)();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
