@@ -1,19 +1,21 @@
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, deleteClip, updateClip } from "../lib/db";
-import { BODY_PARTS, EQUIPMENT } from "../lib/tags";
-import type { Clip } from "../types";
+import { BODY_PARTS, EQUIPMENT, CONTENT_TYPES } from "../lib/tags";
+import type { Clip, ContentType } from "../types";
 import ClipCard from "./ClipCard";
 
 type SourceFilter = "all" | "youtube" | "instagram" | "favorite";
 
 interface Props {
   onStartWorkout: (clips: Clip[], label: string) => void;
+  onEdit: (clip: Clip) => void;
 }
 
-export default function Library({ onStartWorkout }: Props) {
+export default function Library({ onStartWorkout, onEdit }: Props) {
   const [q, setQ] = useState("");
   const [source, setSource] = useState<SourceFilter>("all");
+  const [types, setTypes] = useState<ContentType[]>([]);
   const [parts, setParts] = useState<string[]>([]);
   const [equip, setEquip] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
@@ -30,24 +32,36 @@ export default function Library({ onStartWorkout }: Props) {
       if (source === "favorite" && !c.favorite) return false;
       if (source === "youtube" && c.source !== "youtube") return false;
       if (source === "instagram" && c.source !== "instagram") return false;
+      if (types.length && !(c.contentType && types.includes(c.contentType)))
+        return false;
       if (parts.length && !parts.some((p) => c.bodyParts.includes(p)))
         return false;
       if (equip.length && !equip.some((e) => c.equipment.includes(e)))
         return false;
       if (text) {
-        const hay = `${c.title} ${c.author ?? ""} ${c.memo ?? ""}`.toLowerCase();
+        // 제목·작성자·메모 + 동작 이름 + 태그까지 검색 (운동 중 "B-stance RDL"로 찾기)
+        const hay = [
+          c.title,
+          c.author ?? "",
+          c.memo ?? "",
+          c.exerciseName ?? "",
+          ...c.bodyParts,
+          ...c.equipment,
+        ]
+          .join(" ")
+          .toLowerCase();
         if (!hay.includes(text)) return false;
       }
       return true;
     });
-  }, [all, q, source, parts, equip]);
+  }, [all, q, source, types, parts, equip]);
 
   function toggle(list: string[], v: string, set: (n: string[]) => void) {
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   }
 
   const activeFilterCount =
-    parts.length + equip.length + (source !== "all" ? 1 : 0);
+    parts.length + equip.length + types.length + (source !== "all" ? 1 : 0);
   const label =
     parts.length > 0 ? parts.join("·") : source === "favorite" ? "즐겨찾기" : "전체";
 
@@ -94,6 +108,26 @@ export default function Library({ onStartWorkout }: Props) {
       {showFilters && (
         <div className="filters">
           <div className="filters__group">
+            <span className="filters__label">유형</span>
+            <div className="chips">
+              {CONTENT_TYPES.map((c) => (
+                <button
+                  key={c.value}
+                  className={`chip ${types.includes(c.value) ? "chip--on" : ""}`}
+                  onClick={() =>
+                    setTypes((prev) =>
+                      prev.includes(c.value)
+                        ? prev.filter((x) => x !== c.value)
+                        : [...prev, c.value]
+                    )
+                  }
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="filters__group">
             <span className="filters__label">부위</span>
             <div className="chips">
               {BODY_PARTS.map((p) => (
@@ -127,6 +161,7 @@ export default function Library({ onStartWorkout }: Props) {
               onClick={() => {
                 setParts([]);
                 setEquip([]);
+                setTypes([]);
                 setSource("all");
               }}
             >
@@ -161,6 +196,7 @@ export default function Library({ onStartWorkout }: Props) {
               key={c.id}
               clip={c}
               onFavorite={() => updateClip(c.id, { favorite: !c.favorite })}
+              onEdit={() => onEdit(c)}
               onDelete={() => {
                 if (confirm("이 영상을 삭제할까요?")) deleteClip(c.id);
               }}

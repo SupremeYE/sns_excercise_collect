@@ -16,6 +16,7 @@ function readSharedUrl(): string {
 export default function App() {
   const [view, setView] = useState<View>("library");
   const [addUrl, setAddUrl] = useState("");
+  const [editing, setEditing] = useState<Clip | null>(null);
   const [session, setSession] = useState<{ clips: Clip[]; label: string } | null>(
     null
   );
@@ -57,12 +58,22 @@ export default function App() {
       </header>
 
       <main className="app__main">
-        {view === "library" && <Library onStartWorkout={startWorkout} />}
+        {view === "library" && (
+          <Library
+            onStartWorkout={startWorkout}
+            onEdit={(clip) => {
+              setEditing(clip);
+              setView("add");
+            }}
+          />
+        )}
         {view === "add" && (
           <AddForm
             initialUrl={addUrl}
+            editClip={editing ?? undefined}
             onDone={() => {
               setAddUrl("");
+              setEditing(null);
               setView("library");
             }}
           />
@@ -74,6 +85,7 @@ export default function App() {
           className="fab"
           onClick={() => {
             setAddUrl("");
+            setEditing(null);
             setView("add");
           }}
           aria-label="링크 담기"

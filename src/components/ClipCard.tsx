@@ -1,8 +1,10 @@
+import { contentTypeLabel } from "../lib/tags";
 import type { Clip } from "../types";
 
 interface Props {
   clip: Clip;
   onFavorite: () => void;
+  onEdit: () => void;
   onDelete: () => void;
   onPlayOne: () => void;
 }
@@ -10,17 +12,22 @@ interface Props {
 export default function ClipCard({
   clip,
   onFavorite,
+  onEdit,
   onDelete,
   onPlayOne,
 }: Props) {
   const tags = [...clip.bodyParts, ...clip.equipment];
   if (clip.difficulty) tags.push(clip.difficulty);
 
+  // 커버 이미지(직접 첨부, 주로 릴스) 우선, 없으면 자동 썸네일(유튜브)
+  const cover = clip.coverImage || clip.thumbnail;
+  const typeLabel = contentTypeLabel(clip.contentType);
+
   return (
     <div className="card">
       <button className="card__thumb" onClick={onPlayOne}>
-        {clip.thumbnail ? (
-          <img src={clip.thumbnail} alt="" loading="lazy" />
+        {cover ? (
+          <img src={cover} alt="" loading="lazy" />
         ) : (
           <div className="card__thumb-ph">
             {clip.source === "instagram" ? "◈" : "▶"}
@@ -33,10 +40,14 @@ export default function ClipCard({
             ? "IG"
             : "링크"}
         </span>
+        {typeLabel && <span className="card__type">{typeLabel}</span>}
         <span className="card__play">▶</span>
       </button>
 
       <div className="card__body">
+        {clip.exerciseName && (
+          <div className="card__exercise">{clip.exerciseName}</div>
+        )}
         <div className="card__title">{clip.title}</div>
         {tags.length > 0 && (
           <div className="card__tags">
@@ -55,6 +66,9 @@ export default function ClipCard({
             aria-label="즐겨찾기"
           >
             {clip.favorite ? "★" : "☆"}
+          </button>
+          <button className="iconbtn" onClick={onEdit} aria-label="편집">
+            ✎
           </button>
           <button className="iconbtn" onClick={onDelete} aria-label="삭제">
             🗑

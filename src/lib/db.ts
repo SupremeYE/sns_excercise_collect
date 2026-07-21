@@ -10,6 +10,11 @@ export class WorkoutDB extends Dexie {
       // 인덱스: id(PK), createdAt, source, *multiEntry 태그
       clips: "id, createdAt, source, favorite, *bodyParts, *equipment",
     });
+    // v2: 콘텐츠 유형 인덱스 추가 (exerciseName·coverImage 는 비인덱스라 스키마 변경 불필요)
+    this.version(2).stores({
+      clips:
+        "id, createdAt, source, favorite, contentType, *bodyParts, *equipment",
+    });
   }
 }
 

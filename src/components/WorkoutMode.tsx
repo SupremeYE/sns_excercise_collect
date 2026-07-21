@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Clip } from "../types";
 import { markWatched } from "../lib/db";
+import { contentTypeLabel } from "../lib/tags";
 import { useWakeLock } from "../lib/useWakeLock";
 import Player from "./Player";
 import RestTimer from "./RestTimer";
@@ -73,6 +74,18 @@ export default function WorkoutMode({ clips, label, onExit }: Props) {
       <Player key={clip.id} clip={clip} autoplay />
 
       <div className="workout__info">
+        {(clip.exerciseName || contentTypeLabel(clip.contentType)) && (
+          <div className="workout__meta-row">
+            {contentTypeLabel(clip.contentType) && (
+              <span className="card__type card__type--static">
+                {contentTypeLabel(clip.contentType)}
+              </span>
+            )}
+            {clip.exerciseName && (
+              <span className="workout__exercise">{clip.exerciseName}</span>
+            )}
+          </div>
+        )}
         <h2 className="workout__title">{clip.title}</h2>
         {clip.memo && <p className="workout__memo">📝 {clip.memo}</p>}
         <div className="workout__tags">

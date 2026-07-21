@@ -1,5 +1,8 @@
 export type Source = "youtube" | "instagram" | "other";
 
+/** 콘텐츠 유형 — 영상마다 소비 방식이 다르다 (PRD 2장) */
+export type ContentType = "follow" | "reference" | "knowledge";
+
 export interface Clip {
   id: string;
   url: string;
@@ -7,7 +10,10 @@ export interface Clip {
   videoId?: string; // YouTube video/shorts id
   title: string;
   author?: string;
-  thumbnail?: string;
+  thumbnail?: string; // 자동 조회 썸네일(유튜브)
+  coverImage?: string; // 직접 첨부한 커버 이미지(dataURL, 주로 릴스). 로컬 저장
+  contentType?: ContentType; // 따라하기 / 동작 참고 / 지식·팁
+  exerciseName?: string; // 핵심 동작 이름 (예: "B-stance RDL") — 검색·즉석참고용
   bodyParts: string[]; // 운동 부위
   equipment: string[]; // 도구
   difficulty?: string; // 난이도
