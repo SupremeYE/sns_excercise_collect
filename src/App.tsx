@@ -4,6 +4,7 @@ import Library from "./components/Library";
 import AddForm from "./components/AddForm";
 import RoutineList from "./components/RoutineList";
 import RoutineEditor from "./components/RoutineEditor";
+import Settings from "./components/Settings";
 import WorkoutMode from "./components/WorkoutMode";
 import "./App.css";
 
@@ -72,10 +73,20 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app__header">
+      <header className="app__header app__header--row">
         <h1 className="app__logo">
           <span className="app__logo-mark">🏋</span> 운동 클립
         </h1>
+        {isTab && (
+          <button
+            className="iconbtn iconbtn--lg"
+            onClick={() => setView("settings")}
+            aria-label="데이터 백업"
+            title="데이터 백업"
+          >
+            ⚙
+          </button>
+        )}
       </header>
 
       <main className={`app__main ${isTab ? "app__main--tabbed" : ""}`}>
@@ -125,6 +136,8 @@ export default function App() {
             }}
           />
         )}
+
+        {view === "settings" && <Settings onClose={() => setView("library")} />}
       </main>
 
       {isTab && (

@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import type { Clip } from "../types";
 import { markWatched } from "../lib/db";
 import { contentTypeLabel } from "../lib/tags";
+import { formatTime } from "../lib/time";
 import { useWakeLock } from "../lib/useWakeLock";
 import Player from "./Player";
 import RestTimer from "./RestTimer";
 import QuickSearch from "./QuickSearch";
+import type { Bookmark } from "../types";
 
 interface Props {
   clips: Clip[];
@@ -22,6 +24,8 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   const [showSummary, setShowSummary] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [refClip, setRefClip] = useState<Clip | null>(null); // 즉석 참고 중인 클립
+  const [startAt, setStartAt] = useState<number | undefined>(); // 현재 클립 시작 지점
+  const [refStartAt, setRefStartAt] = useState<number | undefined>();
   const wake = useWakeLock();
 
   const clip = clips[i];
@@ -45,6 +49,7 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   // 즉석 참고: 루틴 위치(i)는 그대로 두고 선택한 클립만 잠깐 재생
   function pickReference(c: Clip) {
     setShowSearch(false);
+    setRefStartAt(undefined);
     setRefClip(c);
     markWatched(c.id);
   }
@@ -60,6 +65,11 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   useEffect(() => {
     if (clip) markWatched(clip.id);
   }, [clip]);
+
+  // 클립이 바뀌면 시작 지점 초기화 (처음부터)
+  useEffect(() => {
+    setStartAt(undefined);
+  }, [i]);
 
   if (!clip) {
     return (
@@ -127,7 +137,12 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
         </div>
       )}
 
-      <Player key={clip.id} clip={clip} autoplay />
+      <Player
+        key={`${clip.id}:${startAt ?? 0}`}
+        clip={clip}
+        autoplay
+        startSeconds={startAt}
+      />
 
       <div className="workout__info">
         {(clip.exerciseName || contentTypeLabel(clip.contentType)) && (
@@ -143,6 +158,11 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
           </div>
         )}
         <h2 className="workout__title">{clip.title}</h2>
+        <BookmarkChips
+          bookmarks={clip.bookmarks}
+          active={startAt}
+          onPick={setStartAt}
+        />
         {itemNote && <p className="workout__memo workout__memo--set">🎯 {itemNote}</p>}
         {clip.memo && <p className="workout__memo">📝 {clip.memo}</p>}
         <div className="workout__tags">
@@ -209,7 +229,12 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
             <span className="workout__ref-tag">🔍 즉석 참고</span>
           </header>
 
-          <Player key={refClip.id} clip={refClip} autoplay />
+          <Player
+            key={`${refClip.id}:${refStartAt ?? 0}`}
+            clip={refClip}
+            autoplay
+            startSeconds={refStartAt}
+          />
 
           <div className="workout__info">
             {(refClip.exerciseName || contentTypeLabel(refClip.contentType)) && (
@@ -227,6 +252,11 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
               </div>
             )}
             <h2 className="workout__title">{refClip.title}</h2>
+            <BookmarkChips
+              bookmarks={refClip.bookmarks}
+              active={refStartAt}
+              onPick={setRefStartAt}
+            />
             {refClip.memo && <p className="workout__memo">📝 {refClip.memo}</p>}
             <div className="workout__tags">
               {[...refClip.bodyParts, ...refClip.equipment, refClip.difficulty]
@@ -263,6 +293,38 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** 타임스탬프 북마크 칩 — 탭하면 그 지점부터 재생 */
+function BookmarkChips({
+  bookmarks,
+  active,
+  onPick,
+}: {
+  bookmarks?: Bookmark[];
+  active?: number;
+  onPick: (seconds: number | undefined) => void;
+}) {
+  if (!bookmarks || bookmarks.length === 0) return null;
+  return (
+    <div className="workout__bookmarks">
+      <button
+        className={`chip chip--bm-play ${active === undefined ? "chip--on" : ""}`}
+        onClick={() => onPick(undefined)}
+      >
+        ⏮ 처음
+      </button>
+      {bookmarks.map((b, idx) => (
+        <button
+          key={idx}
+          className={`chip chip--bm-play ${active === b.seconds ? "chip--on" : ""}`}
+          onClick={() => onPick(b.seconds)}
+        >
+          {formatTime(b.seconds)} · {b.label}
+        </button>
+      ))}
     </div>
   );
 }

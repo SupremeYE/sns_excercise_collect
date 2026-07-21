@@ -8,7 +8,8 @@ import {
 import { parseLink, fetchMeta } from "../lib/parse";
 import { addClip, updateClip, newId } from "../lib/db";
 import { fileToCover } from "../lib/image";
-import type { Clip, ContentType } from "../types";
+import { parseTime, formatTime } from "../lib/time";
+import type { Bookmark, Clip, ContentType } from "../types";
 import TagPicker from "./TagPicker";
 
 interface Props {
@@ -32,6 +33,11 @@ export default function AddForm({ initialUrl = "", editClip, onDone }: Props) {
     editClip?.contentType
   );
   const [exerciseName, setExerciseName] = useState(editClip?.exerciseName ?? "");
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>(
+    editClip?.bookmarks ?? []
+  );
+  const [bmLabel, setBmLabel] = useState("");
+  const [bmTime, setBmTime] = useState("");
   const [bodyParts, setBodyParts] = useState<string[]>(
     editClip?.bodyParts ?? []
   );
@@ -89,6 +95,20 @@ export default function AddForm({ initialUrl = "", editClip, onDone }: Props) {
     }
   }
 
+  function addBookmark() {
+    const seconds = parseTime(bmTime);
+    if (seconds === null) {
+      alert("시간을 0:45 또는 1:23 형식(분:초)으로 입력해 주세요.");
+      return;
+    }
+    const label = bmLabel.trim() || formatTime(seconds);
+    setBookmarks((prev) =>
+      [...prev, { label, seconds }].sort((a, b) => a.seconds - b.seconds)
+    );
+    setBmLabel("");
+    setBmTime("");
+  }
+
   async function save() {
     if (!parsed) return;
     setSaving(true);
@@ -102,6 +122,7 @@ export default function AddForm({ initialUrl = "", editClip, onDone }: Props) {
       coverImage,
       contentType,
       exerciseName: exerciseName.trim() || undefined,
+      bookmarks: bookmarks.length ? bookmarks : undefined,
       bodyParts,
       equipment,
       difficulty: difficulty[0],
@@ -256,6 +277,55 @@ export default function AddForm({ initialUrl = "", editClip, onDone }: Props) {
           onChange={(e) => setExerciseName(e.target.value)}
         />
       </label>
+
+      {parsed?.source === "youtube" && (
+        <div className="field">
+          <span className="field__label">
+            타임스탬프 북마크 (선택) — 그 지점부터 재생
+          </span>
+          {bookmarks.length > 0 && (
+            <div className="chips" style={{ marginBottom: 8 }}>
+              {bookmarks.map((b, idx) => (
+                <span key={idx} className="chip chip--bm">
+                  {formatTime(b.seconds)} · {b.label}
+                  <button
+                    type="button"
+                    className="chip__x"
+                    aria-label="북마크 제거"
+                    onClick={() =>
+                      setBookmarks((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="bm-add">
+            <input
+              className="input input--sm bm-add__time"
+              placeholder="0:45"
+              inputMode="numeric"
+              value={bmTime}
+              onChange={(e) => setBmTime(e.target.value)}
+            />
+            <input
+              className="input input--sm bm-add__label"
+              placeholder="설명 (예: 자세 설명)"
+              value={bmLabel}
+              onChange={(e) => setBmLabel(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={addBookmark}
+            >
+              추가
+            </button>
+          </div>
+        </div>
+      )}
 
       <TagPicker
         label="운동 부위"

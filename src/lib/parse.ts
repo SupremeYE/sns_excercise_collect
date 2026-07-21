@@ -57,14 +57,20 @@ function youtube(id: string): ParsedLink {
   };
 }
 
-/** YouTube 임베드 URL (자동재생·인라인재생 옵션 포함) */
-export function youtubeEmbed(id: string, autoplay = false): string {
+/** YouTube 임베드 URL (자동재생·인라인재생·시작지점 옵션 포함) */
+export function youtubeEmbed(
+  id: string,
+  autoplay = false,
+  startSeconds?: number
+): string {
   const params = new URLSearchParams({
     rel: "0",
     playsinline: "1",
     modestbranding: "1",
   });
   if (autoplay) params.set("autoplay", "1");
+  if (startSeconds && startSeconds > 0)
+    params.set("start", String(Math.floor(startSeconds)));
   return `https://www.youtube.com/embed/${id}?${params.toString()}`;
 }
 

@@ -14,11 +14,62 @@
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
+.app__header--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 .app__logo {
   margin: 0;
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+/* ============ 설정/백업 ============ */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.settings__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.settings__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.settings__stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.settings__stat b {
+  color: var(--text);
+  font-size: 17px;
+}
+.settings__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.settings__actions .btn {
+  width: 100%;
+}
+.settings__msg {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border: 1px solid var(--primary);
+  color: var(--primary-tint-ink);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
 }
 .app__logo-mark {
   margin-right: 4px;
@@ -770,6 +821,44 @@ textarea.input {
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 8px;
+}
+.workout__bookmarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+.chip--bm-play {
+  font-size: 12.5px;
+  padding: 6px 11px;
+}
+/* 담기 폼 북마크 편집 */
+.chip--bm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip__x {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+.bm-add {
+  display: flex;
+  gap: 6px;
+}
+.bm-add__time {
+  width: 68px;
+  flex: 0 0 auto;
+  text-align: center;
+}
+.bm-add__label {
+  flex: 1;
+  min-width: 0;
 }
 .workout__exercise {
   font-size: 15px;

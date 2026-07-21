@@ -3,6 +3,12 @@ export type Source = "youtube" | "instagram" | "other";
 /** 콘텐츠 유형 — 영상마다 소비 방식이 다르다 (PRD 2장) */
 export type ContentType = "follow" | "reference" | "knowledge";
 
+/** 타임스탬프 북마크 — 긴 영상에서 특정 지점(초)부터 재생 (주로 유튜브) */
+export interface Bookmark {
+  label: string;
+  seconds: number;
+}
+
 export interface Clip {
   id: string;
   url: string;
@@ -14,6 +20,7 @@ export interface Clip {
   coverImage?: string; // 직접 첨부한 커버 이미지(dataURL, 주로 릴스). 로컬 저장
   contentType?: ContentType; // 따라하기 / 동작 참고 / 지식·팁
   exerciseName?: string; // 핵심 동작 이름 (예: "B-stance RDL") — 검색·즉석참고용
+  bookmarks?: Bookmark[]; // 타임스탬프 북마크 (그 지점부터 재생)
   bodyParts: string[]; // 운동 부위
   equipment: string[]; // 도구
   difficulty?: string; // 난이도
@@ -44,4 +51,5 @@ export type View =
   | "routines"
   | "add"
   | "routineEdit"
+  | "settings"
   | "workout";

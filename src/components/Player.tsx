@@ -4,15 +4,16 @@ import type { Clip } from "../types";
 interface Props {
   clip: Clip;
   autoplay?: boolean;
+  startSeconds?: number; // 유튜브 시작 지점(초) — 타임스탬프 북마크
 }
 
 /** 한 클립을 화면 안에서 재생. 유튜브는 임베드, 인스타는 임베드+앱열기 */
-export default function Player({ clip, autoplay }: Props) {
+export default function Player({ clip, autoplay, startSeconds }: Props) {
   if (clip.source === "youtube" && clip.videoId) {
     return (
       <div className="player player--yt">
         <iframe
-          src={youtubeEmbed(clip.videoId, autoplay)}
+          src={youtubeEmbed(clip.videoId, autoplay, startSeconds)}
           title={clip.title}
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
