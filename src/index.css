@@ -1,0 +1,47 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --border: #e2e5ea;
+  --text: #1a1c22;
+  --muted: #6b7280;
+  --primary: #ff5a3c;
+  --primary-ink: #fff;
+  --primary-tint-ink: #b23a1f;
+  --yt: #ff3b30;
+  --ig: #d6249f;
+  --radius: 14px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Pretendard", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+input,
+textarea,
+button {
+  font-family: inherit;
+  font-size: 16px; /* iOS 자동 확대 방지 */
+}
+
+a {
+  color: inherit;
+}
