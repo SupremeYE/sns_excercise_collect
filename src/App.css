@@ -671,9 +671,79 @@ textarea.input {
   padding: 10px 14px;
   gap: 10px;
 }
+.workout__top-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 .workout__label {
   text-align: center;
   line-height: 1.2;
+}
+
+/* ============ 즉석 참고 ============ */
+.workout--ref {
+  z-index: 300;
+}
+.workout__top--ref {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.workout__ref-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.qs {
+  position: fixed;
+  inset: 0;
+  z-index: 310;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding: max(env(safe-area-inset-top), 12px) 14px
+    calc(env(safe-area-inset-bottom) + 12px);
+  gap: 12px;
+}
+.qs__bar {
+  display: flex;
+  gap: 8px;
+}
+.qs__bar .input {
+  flex: 1;
+}
+.qs__results {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qs__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--text);
+  text-align: left;
+}
+.qs__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.qs__sub {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .workout__count {
   display: block;

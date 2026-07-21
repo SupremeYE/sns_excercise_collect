@@ -5,6 +5,7 @@ import { contentTypeLabel } from "../lib/tags";
 import { useWakeLock } from "../lib/useWakeLock";
 import Player from "./Player";
 import RestTimer from "./RestTimer";
+import QuickSearch from "./QuickSearch";
 
 interface Props {
   clips: Clip[];
@@ -19,6 +20,8 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   // 이번 세션에서 완료한 항목(인덱스). 저장하지 않고 세션 동안만 유지.
   const [done, setDone] = useState<Set<number>>(new Set());
   const [showSummary, setShowSummary] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [refClip, setRefClip] = useState<Clip | null>(null); // 즉석 참고 중인 클립
   const wake = useWakeLock();
 
   const clip = clips[i];
@@ -37,6 +40,13 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
       if (i < clips.length - 1) setI(i + 1);
       else setShowSummary(true);
     }
+  }
+
+  // 즉석 참고: 루틴 위치(i)는 그대로 두고 선택한 클립만 잠깐 재생
+  function pickReference(c: Clip) {
+    setShowSearch(false);
+    setRefClip(c);
+    markWatched(c.id);
   }
 
   // 운동 모드 진입 시 화면 꺼짐 방지
@@ -80,18 +90,28 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
           </span>
           <span className="workout__filter">{label}</span>
         </div>
-        <button
-          className={`iconbtn iconbtn--lg ${wake.active ? "iconbtn--on" : ""}`}
-          onClick={() => (wake.active ? wake.release() : wake.request())}
-          aria-label="화면 켜짐 유지"
-          title={
-            wake.supported
-              ? "화면 꺼짐 방지"
-              : "이 브라우저는 화면 켜짐 유지를 지원하지 않아요"
-          }
-        >
-          {wake.active ? "☀" : "☾"}
-        </button>
+        <div className="workout__top-right">
+          <button
+            className="iconbtn iconbtn--lg"
+            onClick={() => setShowSearch(true)}
+            aria-label="즉석 참고 검색"
+            title="즉석 참고 검색"
+          >
+            🔍
+          </button>
+          <button
+            className={`iconbtn iconbtn--lg ${wake.active ? "iconbtn--on" : ""}`}
+            onClick={() => (wake.active ? wake.release() : wake.request())}
+            aria-label="화면 켜짐 유지"
+            title={
+              wake.supported
+                ? "화면 꺼짐 방지"
+                : "이 브라우저는 화면 켜짐 유지를 지원하지 않아요"
+            }
+          >
+            {wake.active ? "☀" : "☾"}
+          </button>
+        </div>
       </header>
 
       {clips.length > 1 && (
@@ -169,6 +189,57 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
       </nav>
 
       {showTimer && <RestTimer onClose={() => setShowTimer(false)} />}
+
+      {showSearch && (
+        <QuickSearch
+          onPick={pickReference}
+          onClose={() => setShowSearch(false)}
+        />
+      )}
+
+      {refClip && (
+        <div className="workout workout--ref">
+          <header className="workout__top workout__top--ref">
+            <button
+              className="btn btn--primary btn--sm"
+              onClick={() => setRefClip(null)}
+            >
+              ← 루틴으로 돌아가기
+            </button>
+            <span className="workout__ref-tag">🔍 즉석 참고</span>
+          </header>
+
+          <Player key={refClip.id} clip={refClip} autoplay />
+
+          <div className="workout__info">
+            {(refClip.exerciseName || contentTypeLabel(refClip.contentType)) && (
+              <div className="workout__meta-row">
+                {contentTypeLabel(refClip.contentType) && (
+                  <span className="card__type card__type--static">
+                    {contentTypeLabel(refClip.contentType)}
+                  </span>
+                )}
+                {refClip.exerciseName && (
+                  <span className="workout__exercise">
+                    {refClip.exerciseName}
+                  </span>
+                )}
+              </div>
+            )}
+            <h2 className="workout__title">{refClip.title}</h2>
+            {refClip.memo && <p className="workout__memo">📝 {refClip.memo}</p>}
+            <div className="workout__tags">
+              {[...refClip.bodyParts, ...refClip.equipment, refClip.difficulty]
+                .filter(Boolean)
+                .map((t) => (
+                  <span key={t} className="tag">
+                    {t}
+                  </span>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {showSummary && (
         <div className="timer-overlay" onClick={() => setShowSummary(false)}>
