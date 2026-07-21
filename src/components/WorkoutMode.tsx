@@ -16,10 +16,28 @@ interface Props {
 export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   const [i, setI] = useState(0);
   const [showTimer, setShowTimer] = useState(false);
+  // 이번 세션에서 완료한 항목(인덱스). 저장하지 않고 세션 동안만 유지.
+  const [done, setDone] = useState<Set<number>>(new Set());
+  const [showSummary, setShowSummary] = useState(false);
   const wake = useWakeLock();
 
   const clip = clips[i];
   const itemNote = notes?.[i];
+  const isDone = done.has(i);
+  const doneCount = done.size;
+
+  function toggleDone() {
+    const wasDone = done.has(i);
+    const next = new Set(done);
+    if (wasDone) next.delete(i);
+    else next.add(i);
+    setDone(next);
+    // 완료로 표시하면: 다음으로 넘어가고, 마지막이면 요약을 띄운다
+    if (!wasDone) {
+      if (i < clips.length - 1) setI(i + 1);
+      else setShowSummary(true);
+    }
+  }
 
   // 운동 모드 진입 시 화면 꺼짐 방지
   useEffect(() => {
@@ -56,6 +74,9 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
         <div className="workout__label">
           <span className="workout__count">
             {i + 1} / {clips.length}
+            {doneCount > 0 && (
+              <span className="workout__donecount"> · {doneCount} 완료</span>
+            )}
           </span>
           <span className="workout__filter">{label}</span>
         </div>
@@ -72,6 +93,19 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
           {wake.active ? "☀" : "☾"}
         </button>
       </header>
+
+      {clips.length > 1 && (
+        <div className="workout__progress" aria-hidden>
+          {clips.map((_, idx) => (
+            <span
+              key={idx}
+              className={`wp ${done.has(idx) ? "wp--done" : ""} ${
+                idx === i ? "wp--cur" : ""
+              }`}
+            />
+          ))}
+        </div>
+      )}
 
       <Player key={clip.id} clip={clip} autoplay />
 
@@ -102,6 +136,15 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
         </div>
       </div>
 
+      <div className="workout__done-row">
+        <button
+          className={`btn btn--check ${isDone ? "btn--check-on" : ""}`}
+          onClick={toggleDone}
+        >
+          {isDone ? "✓ 완료됨" : "완료 체크"}
+        </button>
+      </div>
+
       <nav className="workout__nav">
         <button
           className="btn btn--nav"
@@ -126,6 +169,29 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
       </nav>
 
       {showTimer && <RestTimer onClose={() => setShowTimer(false)} />}
+
+      {showSummary && (
+        <div className="timer-overlay" onClick={() => setShowSummary(false)}>
+          <div className="timer summary" onClick={(e) => e.stopPropagation()}>
+            <div className="summary__emoji">🎉</div>
+            <div className="summary__title">수고했어요!</div>
+            <div className="summary__count">
+              {clips.length}개 중 <b>{doneCount}개</b> 완료
+            </div>
+            <div className="timer__controls">
+              <button
+                className="btn btn--ghost"
+                onClick={() => setShowSummary(false)}
+              >
+                계속 보기
+              </button>
+              <button className="btn btn--primary" onClick={onExit}>
+                운동 끝내기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

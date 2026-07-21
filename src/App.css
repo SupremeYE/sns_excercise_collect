@@ -726,6 +726,61 @@ textarea.input {
   flex-wrap: wrap;
   gap: 6px;
 }
+.workout__donecount {
+  color: var(--primary);
+  font-weight: 700;
+}
+.workout__progress {
+  display: flex;
+  gap: 3px;
+  padding: 0 14px 6px;
+}
+.wp {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.wp--done {
+  background: var(--primary);
+}
+.wp--cur {
+  background: var(--text);
+}
+.wp--cur.wp--done {
+  background: var(--primary);
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+.workout__done-row {
+  padding: 0 14px 4px;
+}
+.btn--check {
+  width: 100%;
+  border-style: dashed;
+}
+.btn--check-on {
+  background: var(--primary);
+  border-color: var(--primary);
+  border-style: solid;
+  color: var(--primary-ink);
+}
+.summary {
+  text-align: center;
+}
+.summary__emoji {
+  font-size: 44px;
+}
+.summary__title {
+  font-size: 20px;
+  font-weight: 800;
+}
+.summary__count {
+  color: var(--muted);
+  font-size: 15px;
+}
+.summary__count b {
+  color: var(--primary);
+}
 .workout__nav {
   display: flex;
   gap: 8px;
