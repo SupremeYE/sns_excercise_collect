@@ -9,15 +9,17 @@ import RestTimer from "./RestTimer";
 interface Props {
   clips: Clip[];
   label: string;
+  notes?: (string | undefined)[]; // 루틴 항목별 메모 (clips 와 같은 순서)
   onExit: () => void;
 }
 
-export default function WorkoutMode({ clips, label, onExit }: Props) {
+export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   const [i, setI] = useState(0);
   const [showTimer, setShowTimer] = useState(false);
   const wake = useWakeLock();
 
   const clip = clips[i];
+  const itemNote = notes?.[i];
 
   // 운동 모드 진입 시 화면 꺼짐 방지
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function WorkoutMode({ clips, label, onExit }: Props) {
           </div>
         )}
         <h2 className="workout__title">{clip.title}</h2>
+        {itemNote && <p className="workout__memo workout__memo--set">🎯 {itemNote}</p>}
         {clip.memo && <p className="workout__memo">📝 {clip.memo}</p>}
         <div className="workout__tags">
           {[...clip.bodyParts, ...clip.equipment, clip.difficulty]

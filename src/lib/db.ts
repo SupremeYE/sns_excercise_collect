@@ -1,8 +1,9 @@
 import Dexie, { type Table } from "dexie";
-import type { Clip } from "../types";
+import type { Clip, Routine } from "../types";
 
 export class WorkoutDB extends Dexie {
   clips!: Table<Clip, string>;
+  routines!: Table<Routine, string>;
 
   constructor() {
     super("workout-library");
@@ -14,6 +15,10 @@ export class WorkoutDB extends Dexie {
     this.version(2).stores({
       clips:
         "id, createdAt, source, favorite, contentType, *bodyParts, *equipment",
+    });
+    // v3: 루틴 테이블 추가 (items 는 비인덱스 배열)
+    this.version(3).stores({
+      routines: "id, createdAt, lastUsedAt",
     });
   }
 }
@@ -46,4 +51,21 @@ export async function markWatched(id: string) {
     lastWatchedAt: Date.now(),
     watchCount: (clip.watchCount ?? 0) + 1,
   });
+}
+
+// ---- 루틴 ----
+export async function addRoutine(r: Routine) {
+  await db.routines.add(r);
+}
+
+export async function updateRoutine(id: string, changes: Partial<Routine>) {
+  await db.routines.update(id, changes);
+}
+
+export async function deleteRoutine(id: string) {
+  await db.routines.delete(id);
+}
+
+export async function touchRoutine(id: string) {
+  await db.routines.update(id, { lastUsedAt: Date.now() });
 }

@@ -24,4 +24,24 @@ export interface Clip {
   watchCount: number;
 }
 
-export type View = "library" | "add" | "workout";
+/** 루틴 항목 — 클립 참조 + 항목별 메모(예: "3세트 12회") */
+export interface RoutineItem {
+  clipId: string;
+  note?: string;
+}
+
+/** 내가 만든 순서 있는 묶음. items 배열 순서 = 운동 순서 */
+export interface Routine {
+  id: string;
+  name: string;
+  items: RoutineItem[];
+  createdAt: number;
+  lastUsedAt?: number;
+}
+
+export type View =
+  | "library"
+  | "routines"
+  | "add"
+  | "routineEdit"
+  | "workout";

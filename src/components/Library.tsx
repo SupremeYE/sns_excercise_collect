@@ -10,9 +10,14 @@ type SourceFilter = "all" | "youtube" | "instagram" | "favorite";
 interface Props {
   onStartWorkout: (clips: Clip[], label: string) => void;
   onEdit: (clip: Clip) => void;
+  onSaveAsRoutine: (clips: Clip[]) => void;
 }
 
-export default function Library({ onStartWorkout, onEdit }: Props) {
+export default function Library({
+  onStartWorkout,
+  onEdit,
+  onSaveAsRoutine,
+}: Props) {
   const [q, setQ] = useState("");
   const [source, setSource] = useState<SourceFilter>("all");
   const [types, setTypes] = useState<ContentType[]>([]);
@@ -174,12 +179,20 @@ export default function Library({ onStartWorkout, onEdit }: Props) {
       <div className="library__meta">
         <span>{filtered.length}개</span>
         {filtered.length > 0 && (
-          <button
-            className="btn btn--primary btn--sm"
-            onClick={() => onStartWorkout(filtered, label)}
-          >
-            ▶ 이대로 운동 시작
-          </button>
+          <div className="library__meta-actions">
+            <button
+              className="btn btn--ghost btn--sm"
+              onClick={() => onSaveAsRoutine(filtered)}
+            >
+              루틴으로 저장
+            </button>
+            <button
+              className="btn btn--primary btn--sm"
+              onClick={() => onStartWorkout(filtered, label)}
+            >
+              ▶ 이대로 운동 시작
+            </button>
+          </div>
         )}
       </div>
 

@@ -26,6 +26,51 @@
 .app__main {
   padding: 16px;
 }
+/* 하단 탭이 보이는 화면은 탭바에 가리지 않게 여백 확보 */
+.app__main--tabbed {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 78px);
+}
+
+/* ============ 하단 탭 ============ */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar__btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 9px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+.tabbar__btn--on {
+  color: var(--primary);
+}
+.tabbar__icon {
+  font-size: 20px;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.tabbar__btn--on .tabbar__icon {
+  filter: none;
+  opacity: 1;
+}
 
 /* ============ 버튼 ============ */
 .btn {
@@ -65,8 +110,9 @@
 
 .fab {
   position: fixed;
+  z-index: 60;
   right: max(env(safe-area-inset-right), 18px);
-  bottom: max(env(safe-area-inset-bottom), 22px);
+  bottom: calc(env(safe-area-inset-bottom) + 74px);
   width: 60px;
   height: 60px;
   border-radius: 50%;
@@ -265,6 +311,193 @@ textarea.input {
   margin-bottom: 12px;
   color: var(--muted);
   font-size: 14px;
+}
+.library__meta-actions {
+  display: flex;
+  gap: 8px;
+}
+.input--sm {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* ============ 루틴 목록 ============ */
+.rt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rt-card {
+  display: flex;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.rt-card__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+.rt-card__covers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 24px;
+  gap: 2px;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.rt-card__cover {
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  font-size: 13px;
+  color: var(--muted);
+}
+.rt-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rt-card__name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rt-card__meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.rt-card__ops {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-left: 1px solid var(--border);
+}
+
+/* ============ 루틴 편집 ============ */
+.rt-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rt-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+}
+.rt-item__idx {
+  flex: 0 0 auto;
+  width: 20px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rt-item__thumb {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 18px;
+}
+.rt-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rt-item__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.rt-item__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rt-item__ops {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+.rt-item__ops .iconbtn {
+  padding: 2px 6px;
+  font-size: 15px;
+}
+.rt-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.rt-pick__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 6px 8px;
+  cursor: pointer;
+  color: var(--text);
+  text-align: left;
+}
+.rt-pick__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rt-pick__add {
+  flex: 0 0 auto;
+  font-size: 22px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.workout__memo--set {
+  border-color: var(--primary);
+  color: var(--primary-tint-ink);
+  font-weight: 600;
 }
 
 /* ============ 카드 ============ */
