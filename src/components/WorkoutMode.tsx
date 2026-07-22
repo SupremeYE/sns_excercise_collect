@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Clip } from "../types";
-import { markWatched } from "../lib/db";
+import { markWatched, addWorkoutLog, newId } from "../lib/db";
 import { contentTypeLabel } from "../lib/tags";
 import { formatTime } from "../lib/time";
 import { useWakeLock } from "../lib/useWakeLock";
@@ -13,10 +13,17 @@ interface Props {
   clips: Clip[];
   label: string;
   notes?: (string | undefined)[]; // 루틴 항목별 메모 (clips 와 같은 순서)
+  routineId?: string; // 루틴에서 시작한 경우 — 기록에 남김
   onExit: () => void;
 }
 
-export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
+export default function WorkoutMode({
+  clips,
+  label,
+  notes,
+  routineId,
+  onExit,
+}: Props) {
   const [i, setI] = useState(0);
   const [showTimer, setShowTimer] = useState(false);
   // 이번 세션에서 완료한 항목(인덱스). 저장하지 않고 세션 동안만 유지.
@@ -44,6 +51,28 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
       if (i < clips.length - 1) setI(i + 1);
       else setShowSummary(true);
     }
+  }
+
+  // 운동 종료: 완료한 게 있으면 기록을 남기고 나간다
+  function finish() {
+    if (done.size > 0) {
+      const doneClipIds = Array.from(
+        new Set(
+          [...done]
+            .map((idx) => clips[idx]?.id)
+            .filter((id): id is string => !!id)
+        )
+      );
+      addWorkoutLog({
+        id: newId(),
+        routineId,
+        label,
+        doneClipIds,
+        totalCount: clips.length,
+        date: Date.now(),
+      });
+    }
+    onExit();
   }
 
   // 즉석 참고: 루틴 위치(i)는 그대로 두고 선택한 클립만 잠깐 재생
@@ -88,7 +117,7 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
   return (
     <div className="workout">
       <header className="workout__top">
-        <button className="iconbtn iconbtn--lg" onClick={onExit} aria-label="닫기">
+        <button className="iconbtn iconbtn--lg" onClick={finish} aria-label="닫기">
           ✕
         </button>
         <div className="workout__label">
@@ -286,7 +315,7 @@ export default function WorkoutMode({ clips, label, notes, onExit }: Props) {
               >
                 계속 보기
               </button>
-              <button className="btn btn--primary" onClick={onExit}>
+              <button className="btn btn--primary" onClick={finish}>
                 운동 끝내기
               </button>
             </div>

@@ -1,3 +1,16 @@
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** 타임스탬프 → "7월 22일 (수) 오후 3:04" */
+export function formatDateTime(ts: number): string {
+  const d = new Date(ts);
+  const wd = WEEKDAYS[d.getDay()];
+  const h24 = d.getHours();
+  const ampm = h24 < 12 ? "오전" : "오후";
+  const h12 = h24 % 12 || 12;
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${wd}) ${ampm} ${h12}:${mm}`;
+}
+
 /** 초 → "m:ss" 또는 "h:mm:ss" */
 export function formatTime(total: number): string {
   const s = Math.max(0, Math.floor(total));

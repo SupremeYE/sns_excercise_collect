@@ -4,6 +4,7 @@ import Library from "./components/Library";
 import AddForm from "./components/AddForm";
 import RoutineList from "./components/RoutineList";
 import RoutineEditor from "./components/RoutineEditor";
+import HistoryList from "./components/HistoryList";
 import Settings from "./components/Settings";
 import WorkoutMode from "./components/WorkoutMode";
 import "./App.css";
@@ -20,6 +21,7 @@ interface Session {
   clips: Clip[];
   label: string;
   notes?: (string | undefined)[];
+  routineId?: string;
 }
 
 export default function App() {
@@ -43,9 +45,10 @@ export default function App() {
   function startWorkout(
     clips: Clip[],
     label: string,
-    notes?: (string | undefined)[]
+    notes?: (string | undefined)[],
+    routineId?: string
   ) {
-    setSession({ clips, label, notes });
+    setSession({ clips, label, notes, routineId });
     setView("workout");
   }
 
@@ -61,6 +64,7 @@ export default function App() {
         clips={session.clips}
         label={session.label}
         notes={session.notes}
+        routineId={session.routineId}
         onExit={() => {
           setSession(null);
           setView("library");
@@ -69,7 +73,9 @@ export default function App() {
     );
   }
 
-  const isTab = view === "library" || view === "routines";
+  const isTab =
+    view === "library" || view === "routines" || view === "history";
+  const showFab = view === "library" || view === "routines";
 
   return (
     <div className="app">
@@ -137,26 +143,30 @@ export default function App() {
           />
         )}
 
+        {view === "history" && <HistoryList />}
+
         {view === "settings" && <Settings onClose={() => setView("library")} />}
       </main>
 
       {isTab && (
         <>
-          <button
-            className="fab"
-            onClick={() => {
-              if (view === "library") {
-                setAddUrl("");
-                setEditingClip(null);
-                setView("add");
-              } else {
-                openNewRoutine();
-              }
-            }}
-            aria-label={view === "library" ? "링크 담기" : "루틴 만들기"}
-          >
-            +
-          </button>
+          {showFab && (
+            <button
+              className="fab"
+              onClick={() => {
+                if (view === "library") {
+                  setAddUrl("");
+                  setEditingClip(null);
+                  setView("add");
+                } else {
+                  openNewRoutine();
+                }
+              }}
+              aria-label={view === "library" ? "링크 담기" : "루틴 만들기"}
+            >
+              +
+            </button>
+          )}
 
           <nav className="tabbar">
             <button
@@ -172,6 +182,13 @@ export default function App() {
             >
               <span className="tabbar__icon">📋</span>
               루틴
+            </button>
+            <button
+              className={`tabbar__btn ${view === "history" ? "tabbar__btn--on" : ""}`}
+              onClick={() => setView("history")}
+            >
+              <span className="tabbar__icon">📆</span>
+              기록
             </button>
           </nav>
         </>

@@ -7,7 +7,8 @@ interface Props {
   onStartWorkout: (
     clips: Clip[],
     label: string,
-    notes?: (string | undefined)[]
+    notes?: (string | undefined)[],
+    routineId?: string
   ) => void;
   onEdit: (routine: Routine) => void;
   onCreate: () => void;
@@ -42,7 +43,8 @@ export default function RoutineList({ onStartWorkout, onEdit, onCreate }: Props)
     onStartWorkout(
       resolved.map((x) => x.clip),
       r.name,
-      resolved.map((x) => x.note)
+      resolved.map((x) => x.note),
+      r.id
     );
   }
 

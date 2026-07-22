@@ -21,10 +21,10 @@ npm run lint     # oxlint (설정: .oxlintrc.json)
 
 **스택:** React 19 + TypeScript + Vite 8. 상태 기반, **라우터 없음**.
 
-**화면 전환**은 `App.tsx`의 단일 `view` 상태(`"library" | "add" | "workout"`)로 처리한다. 라우팅이 아니라 조건부 렌더링이다. 운동 모드는 일반 헤더/메인 레이아웃보다 먼저 early return 하는 전체화면 화면이다.
+**화면 전환**은 `App.tsx`의 단일 `view` 상태(`"library" | "routines" | "history" | "add" | "routineEdit" | "settings" | "workout"`)로 처리한다. 라우팅이 아니라 조건부 렌더링이다. `library`/`routines`/`history`는 하단 탭으로 오가고(FAB는 library/routines에서만), 운동 모드는 일반 헤더/메인 레이아웃보다 먼저 early return 하는 전체화면 화면이다.
 
 **데이터 흐름 — 로컬 우선, 백엔드 없음:**
-- `src/lib/db.ts` — IndexedDB를 감싼 Dexie 래퍼(`WorkoutDB`, `clips` 테이블 하나). 모든 저장은 export된 헬퍼(`addClip`, `updateClip`, `deleteClip`, `markWatched`)를 통한다. `this.version(1).stores({...})`의 스키마 문자열이 인덱스를 정의한다(`*bodyParts`/`*equipment`는 multiEntry 태그 인덱스). **스키마 변경 시 새 `.version(n)` 블록을 추가**해야 한다 — version 1을 직접 수정하면 안 된다.
+- `src/lib/db.ts` — IndexedDB를 감싼 Dexie 래퍼(`WorkoutDB`). 테이블은 `clips`·`routines`·`logs`(운동 기록). 모든 저장은 export된 헬퍼(`addClip`/`updateClip`/`deleteClip`/`markWatched`, `addRoutine`/`updateRoutine`/`deleteRoutine`/`touchRoutine`, `addWorkoutLog`/`deleteWorkoutLog`)를 통한다. 스키마 문자열이 인덱스를 정의한다(`*bodyParts`/`*equipment`는 multiEntry 태그 인덱스). **스키마 변경 시 새 `.version(n)` 블록을 추가**해야 한다 — 기존 version 블록을 직접 수정하면 안 된다(현재 v4까지). JSON 백업/복원은 `src/lib/backup.ts`.
 - `Library.tsx`는 `useLiveQuery`(from `dexie-react-hooks`)로 반응형 조회 — DB 쓰기가 있으면 UI가 자동 갱신된다. **검색/필터는 Dexie 쿼리가 아니라 JS(`useMemo`)로 클라이언트 측에서** 처리한다 — 전체 클립을 불러온 뒤 메모리에서 필터링.
 - `Clip`이 단일 도메인 모델(`src/types.ts`).
 

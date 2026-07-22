@@ -46,9 +46,20 @@ export interface Routine {
   lastUsedAt?: number;
 }
 
+/** 운동 완료 기록 — 세션에서 ✓ 체크한 것들을 저장 */
+export interface WorkoutLog {
+  id: string;
+  routineId?: string; // 루틴에서 시작한 경우
+  label: string; // 그때의 루틴/필터 이름
+  doneClipIds: string[]; // 완료한 클립 id
+  totalCount: number; // 그 세션의 전체 개수
+  date: number;
+}
+
 export type View =
   | "library"
   | "routines"
+  | "history"
   | "add"
   | "routineEdit"
   | "settings"

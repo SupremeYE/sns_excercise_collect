@@ -26,6 +26,53 @@
   letter-spacing: -0.02em;
 }
 
+/* ============ 운동 기록 ============ */
+.hist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hist-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.hist-card__body {
+  flex: 1;
+  min-width: 0;
+}
+.hist-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hist-card__date {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.hist-card__count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.hist-card__label {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.hist-card__names {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
 /* ============ 설정/백업 ============ */
 .settings {
   display: flex;

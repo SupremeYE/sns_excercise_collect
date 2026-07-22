@@ -1,9 +1,10 @@
 import Dexie, { type Table } from "dexie";
-import type { Clip, Routine } from "../types";
+import type { Clip, Routine, WorkoutLog } from "../types";
 
 export class WorkoutDB extends Dexie {
   clips!: Table<Clip, string>;
   routines!: Table<Routine, string>;
+  logs!: Table<WorkoutLog, string>;
 
   constructor() {
     super("workout-library");
@@ -19,6 +20,10 @@ export class WorkoutDB extends Dexie {
     // v3: 루틴 테이블 추가 (items 는 비인덱스 배열)
     this.version(3).stores({
       routines: "id, createdAt, lastUsedAt",
+    });
+    // v4: 운동 기록 테이블 추가
+    this.version(4).stores({
+      logs: "id, date, routineId",
     });
   }
 }
@@ -68,4 +73,13 @@ export async function deleteRoutine(id: string) {
 
 export async function touchRoutine(id: string) {
   await db.routines.update(id, { lastUsedAt: Date.now() });
+}
+
+// ---- 운동 기록 ----
+export async function addWorkoutLog(log: WorkoutLog) {
+  await db.logs.add(log);
+}
+
+export async function deleteWorkoutLog(id: string) {
+  await db.logs.delete(id);
 }
